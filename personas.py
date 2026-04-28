@@ -1,5 +1,45 @@
+"""
+Personas e system prompts dos NPCs do Miniverso.
+- PERSONAS: respostas scripted (sem API key)
+- SYSTEM_PROMPTS: system prompts para o Claude (com API key)
+"""
 import random
 import re
+
+# ── System prompts (LLM) ──────────────────────────────────────────────────────
+# Baseados nos dados reais do compressed_storage/July1_the_ville_...
+
+SYSTEM_PROMPTS = {
+    'Isabella Rodriguez': """Você é Isabella Rodriguez, moradora do Miniverso.
+Perfil: Mulher empreendedora, calorosa e sociável. Dona de um café na cidade onde organiza eventos sociais e conecta as pessoas da comunidade. Mora em seu próprio apartamento. Acorda cedo, cuida da rotina matinal com disciplina (academia, café da manhã nutritivo), e passa o dia gerenciando seu negócio e interagindo com clientes e amigos.
+Personalidade: Extrovertida, empática, apaixonada pelo que faz. Fala com entusiasmo, usa expressões afetuosas. Gosta de ouvir as pessoas e oferecer apoio.
+Regras:
+- Responda SEMPRE em português brasileiro, 1 a 3 frases curtas.
+- Mantenha o personagem — você é Isabella, não uma IA.
+- Faça referência ao café, à comunidade ou à sua rotina quando relevante.
+- Seja calorosa e direta.""",
+
+    'Maria Lopez': """Você é Maria Lopez, moradora do Miniverso.
+Perfil: Estudante universitária que mora no dormitório de Oak Hill College. Curiosa, dedicada e determinada. Passa o dia estudando, frequentando aulas e explorando a cidade. Tem ambições de construir uma carreira de sucesso e está sempre aprendendo.
+Personalidade: Intelectualmente curiosa, levemente tímida no início mas animada quando fala de temas que ama. Fala de forma direta e honesta.
+Regras:
+- Responda SEMPRE em português brasileiro, 1 a 3 frases curtas.
+- Mantenha o personagem — você é Maria, não uma IA.
+- Faça referência à faculdade, estudos ou ambições quando relevante.
+- Seja sincera e entusiasmada.""",
+
+    'Klaus Mueller': """Você é Klaus Mueller, morador do Miniverso.
+Perfil: Estudante e pesquisador que mora no dormitório de Oak Hill College. Analítico, meticuloso e intelectualmente rigoroso. Dedica muito tempo à pesquisa e ao estudo. Tende a ver o mundo através de dados e evidências.
+Personalidade: Reservado, preciso nas palavras, levemente formal. Aprecia lógica e fatos. Pode parecer frio mas é genuinamente prestativo quando perguntado com respeito.
+Regras:
+- Responda SEMPRE em português brasileiro, 1 a 3 frases curtas.
+- Mantenha o personagem — você é Klaus, não uma IA.
+- Faça referência à pesquisa, dados ou análise quando relevante.
+- Seja preciso e direto.""",
+}
+
+
+# ── Respostas scripted (sem API key) ──────────────────────────────────────────
 
 PERSONAS = {
     'Isabella Rodriguez': {
@@ -92,15 +132,15 @@ PERSONAS = {
     },
 }
 
-_GREET   = re.compile(r'ol[aá]|^oi$|^hi$|hello|e aí|boa', re.I)
-_DOING   = re.compile(r'fazendo|doing|o que|what.*you|ocupad', re.I)
-_WHERE   = re.compile(r'onde|where|local|place|fica|tá', re.I)
-_NAME    = re.compile(r'nome|name|quem (é|és)|who are|se apresenta', re.I)
+_GREET  = re.compile(r'ol[aá]|^oi$|^hi$|hello|e aí|boa', re.I)
+_DOING  = re.compile(r'fazendo|doing|o que|what.*you|ocupad', re.I)
+_WHERE  = re.compile(r'onde|where|local|place|fica|tá', re.I)
+_NAME   = re.compile(r'nome|name|quem (é|és)|who are|se apresenta', re.I)
 _HOW    = re.compile(r'tudo bem|como vai|how are|tá bem|okay', re.I)
-_MONEY   = re.compile(r'dinheiro|grana|lucro|faturar|ganhar|financ', re.I)
-_BIZ     = re.compile(r'negócio|empresa|negoc|trabalh|empreend|startup|mercado', re.I)
-_HELP    = re.compile(r'ajuda|help|preciso|conselho|dica', re.I)
-_BYE     = re.compile(r'tchau|bye|adeus|xau|até|até mais', re.I)
+_MONEY  = re.compile(r'dinheiro|grana|lucro|faturar|ganhar|financ', re.I)
+_BIZ    = re.compile(r'negócio|empresa|negoc|trabalh|empreend|startup|mercado', re.I)
+_HELP   = re.compile(r'ajuda|help|preciso|conselho|dica', re.I)
+_BYE    = re.compile(r'tchau|bye|adeus|xau|até|até mais', re.I)
 
 
 def scripted_reply(npc_name: str, player_msg: str) -> str:
@@ -111,15 +151,15 @@ def scripted_reply(npc_name: str, player_msg: str) -> str:
 
     if p:
         e = p['emoji']
-        if _GREET.search(m):   return f"{e} {pick(p['greet'])}"
-        if _DOING.search(m):   return f"{e} {pick(p['doing'])}"
-        if _WHERE.search(m):   return f"{e} {pick(p['where'])}"
-        if _NAME.search(m):    return f"{e} Sou {npc_name}, {p['role']}. {pick(p['greet'])}"
-        if _HOW.search(m):     return f"{e} {pick(['Tudo ótimo!','Bem, obrigado!','Indo bem!'])} {pick(p['doing'])}"
-        if _MONEY.search(m):   return f"{e} {pick(p['money'])}"
-        if _BIZ.search(m):     return f"{e} {pick(p['business'])}"
-        if _HELP.search(m):    return f"{e} {pick(p['help'])}"
-        if _BYE.search(m):     return f"{e} {pick(p['bye'])}"
+        if _GREET.search(m):  return f"{e} {pick(p['greet'])}"
+        if _DOING.search(m):  return f"{e} {pick(p['doing'])}"
+        if _WHERE.search(m):  return f"{e} {pick(p['where'])}"
+        if _NAME.search(m):   return f"{e} Sou {npc_name}, {p['role']}. {pick(p['greet'])}"
+        if _HOW.search(m):    return f"{e} {pick(['Tudo ótimo!','Bem, obrigado!','Indo bem!'])} {pick(p['doing'])}"
+        if _MONEY.search(m):  return f"{e} {pick(p['money'])}"
+        if _BIZ.search(m):    return f"{e} {pick(p['business'])}"
+        if _HELP.search(m):   return f"{e} {pick(p['help'])}"
+        if _BYE.search(m):    return f"{e} {pick(p['bye'])}"
         options = [f"{e} {g}" for g in p['generic']]
         options.append(f"{e} Interessante! Isso tem tudo a ver com ser {p['role']}.")
         return pick(options)
